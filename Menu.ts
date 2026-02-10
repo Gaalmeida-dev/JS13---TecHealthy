@@ -4,18 +4,21 @@ import { Especialista } from "./src/models/Especialista";
 import { EspecialistaRepository } from "./src/repositories/EspecialistaRepository";
 import { Cliente } from "./src/models/Cliente";
 import { ClienteRepository } from "./src/repositories/ClienteRepository";
+import { EspecialistaController } from "./src/controller/EspecialistaController";
 
 const clienteRepository = new ClienteRepository();
-
 const especialistaRepository = new EspecialistaRepository();
-
+const especialistaController = new EspecialistaController(especialistaRepository);
 
 let opcao: number;
 
 export function main(): void {
   while (true) {
-    console.log(Colors.bg.blue, Colors.fg.yellow, 
-                "_____________________________________________________");
+    console.log(
+      Colors.bg.blue,
+      Colors.fg.yellow,
+      "_____________________________________________________"
+    );
     console.log("                                                 ");
     console.log("                  TecHealthy                      ");
     console.log("       Tecnologia e saúde lado a lado           ");
@@ -27,57 +30,86 @@ export function main(): void {
     console.log("           3 - Cadastrar especialista            ");
     console.log("           4 - Atualizar cadastro                ");
     console.log("           5 - Deletar cadastro                  ");
-    console.log("           6 - Marcar Consulta                  ");
+    console.log("           6 - Marcar Consulta                   ");
     console.log("           0 - Sair                              ");
     console.log("                                                 ");
     console.log("*****************************************************");
     console.log("                                                 ", Colors.reset);
 
-
     opcao = leia.questionInt("Selecione a opção desejada: ");
 
-
     if (opcao === 0) {
-      console.log(Colors.fg.greenstrong, "\nTecHealth - O seu bem‑estar começa aqui!");
+      console.log(
+        Colors.fg.greenstrong,
+        "\nTecHealth - O seu bem‑estar começa aqui!"
+      );
       sobre();
       console.log(Colors.reset, "");
       process.exit(0);
     }
 
-
     switch (opcao) {
       case 1:
-        console.log(Colors.fg.whitestrong, "\n\nLISTAR TODOS OS SERVIÇOS: \n\n", Colors.reset);
+        console.log(
+          Colors.fg.whitestrong,
+          "\n\nLISTAR TODOS OS SERVIÇOS: \n\n",
+          Colors.reset
+        );
         listarTodosEspecialistas();
         keyPress();
         break;
+
       case 2:
-        console.log(Colors.fg.whitestrong, "\n\nBUSCAR SERVIÇOS POR ID: \n\n", Colors.reset);
+        console.log(
+          Colors.fg.whitestrong,
+          "\n\nBUSCAR SERVIÇOS POR ID: \n\n",
+          Colors.reset
+        );
         listarEspecialistaPorId();
         keyPress();
         break;
+
       case 3:
-        console.log(Colors.fg.whitestrong, "\n\nCADASTRAR ESPECIALISTA: \n\n", Colors.reset);
+        console.log(
+          Colors.fg.whitestrong,
+          "\n\nCADASTRAR ESPECIALISTA: \n\n",
+          Colors.reset
+        );
         cadastrarEspecialista();
         keyPress();
         break;
+
       case 4:
-        console.log(Colors.fg.whitestrong, "\n\nATUALIZAR CADASTRO: \n\n", Colors.reset);
+        console.log(
+          Colors.fg.whitestrong,
+          "\n\nATUALIZAR CADASTRO: \n\n",
+          Colors.reset
+        );
         atualizarEspecialista();
         keyPress();
         break;
+
       case 5:
-        console.log(Colors.fg.whitestrong, "\n\nDELETAR CADASTRO: \n\n", Colors.reset);
+        console.log(
+          Colors.fg.whitestrong,
+          "\n\nDELETAR CADASTRO: \n\n",
+          Colors.reset
+        );
         deletarEspecialista();
         keyPress();
         break;
+
       case 6:
-        console.log(Colors.fg.whitestrong, "\n\nMARCAR CONSULTA (CLIENTE): \n\n", Colors.reset);
+        console.log(
+          Colors.fg.whitestrong,
+          "\n\nMARCAR CONSULTA (CLIENTE): \n\n",
+          Colors.reset
+        );
         marcarConsulta();
         keyPress();
         break;
-      default:
 
+      default:
         console.log(Colors.fg.whitestrong, "\nOpção Inválida!\n", Colors.reset);
         keyPress();
     }
@@ -85,7 +117,8 @@ export function main(): void {
 }
 
 function listarTodosEspecialistas(): void {
-  const especialistas = especialistaRepository.listarTodos();
+  const especialistas = especialistaController.listarTodos();
+
   if (especialistas.length === 0) {
     console.log("Nenhum serviço cadastrado.");
     return;
@@ -95,14 +128,16 @@ function listarTodosEspecialistas(): void {
   console.log("Código\tNome\t\t\tEspecialidade\t\t\tPreço da Consulta");
   console.log("=".repeat(70));
 
-  especialistas.forEach(e => {
-    console.log(`${e.codigo}\t${e.nome}\t\t${e.especialidade}\t\tR$ ${e.preco.toFixed(2)}`);
+  especialistas.forEach((e: Especialista) => {
+    console.log(
+      `${e.codigo}\t${e.nome}\t\t${e.especialidade}\t\tR$ ${e.preco.toFixed(2)}`
+    );
   });
 }
 
 function listarEspecialistaPorId(): void {
   const codigo = leia.questionInt("Informe o código do serviço: ");
-  const especialista = especialistaRepository.findById(codigo);
+  const especialista = especialistaController.findById(codigo);
 
   if (!especialista) {
     console.log("Serviço não encontrado.");
@@ -151,17 +186,17 @@ function cadastrarEspecialista(): void {
   }
 
   const especialista = new Especialista(0, nome, especialidade, preco);
-  especialistaRepository.cadastrar(especialista);
+  especialistaController.cadastrar(especialista);
 
   console.log(
-    Colors.fg.greenstrong, 
+    Colors.fg.greenstrong,
     `Especialista cadastrado com sucesso! Código: ${especialista.codigo} | Especialidade: ${especialista.especialidade}`
   );
 }
 
 function atualizarEspecialista(): void {
   const codigo = leia.questionInt("Informe o código do profissional: ");
-  const especialista = especialistaRepository.findById(codigo);
+  const especialista = especialistaController.findById(codigo);
 
   if (!especialista) {
     console.log("Profissional não encontrado.");
@@ -174,6 +209,7 @@ function atualizarEspecialista(): void {
 
   const nome = leia.question("Novo nome (Enter para manter): ").trim();
   const preco = leia.questionFloat("Novo preço (0 para manter): ");
+
   mostrarEspecialidades();
   const escolha = leia.questionInt("Nova especialidade (1-5, 0 para manter): ");
 
@@ -183,25 +219,17 @@ function atualizarEspecialista(): void {
   else if (escolha === 4) especialista.especialidade = "Fisioterapeuta";
   else if (escolha === 5) especialista.especialidade = "Pediatra";
 
-  if (nome) {
-    especialista.nome = nome;
-  }
+  if (nome) especialista.nome = nome;
+  if (preco > 0) especialista.preco = preco;
 
-  if (preco > 0) {
-    especialista.preco = preco;
-  }
-
-  const result = especialistaRepository.atualizar(especialista);
-  if (result) {
-    console.log("Cadastro atualizado com sucesso!");
-  } else {
-    console.log("Erro ao atualizar o cadastro.");
-  }
+  const result = especialistaController.atualizar(especialista);
+  if (result) console.log("Cadastro atualizado com sucesso!");
+  else console.log("Erro ao atualizar o cadastro.");
 }
 
 function deletarEspecialista(): void {
   const codigo = leia.questionInt("Informe o código do cadastro: ");
-  const especialista = especialistaRepository.findById(codigo);
+  const especialista = especialistaController.findById(codigo);
 
   if (!especialista) {
     console.log("Cadastro não encontrado.");
@@ -218,12 +246,9 @@ function deletarEspecialista(): void {
     return;
   }
 
-  const result = especialistaRepository.deletar(codigo);
-  if (result) {
-    console.log("Cadastro deletado com sucesso!");
-  } else {
-    console.log("Erro ao deletar o cadastro.");
-  }
+  const result = especialistaController.deletar(codigo);
+  if (result) console.log("Cadastro deletado com sucesso!");
+  else console.log("Erro ao deletar o cadastro.");
 }
 
 function marcarConsulta(): void {
@@ -258,7 +283,10 @@ function marcarConsulta(): void {
     return;
   }
 
-  const especialistas = especialistaRepository.listarTodos().filter(e => e.especialidade === especialidade);
+  const especialistas = especialistaController
+    .listarTodos()
+    .filter((e: Especialista) => e.especialidade === especialidade);
+
   if (especialistas.length === 0) {
     console.log(`Nenhum especialista encontrado para ${especialidade}.`);
     return;
@@ -268,12 +296,13 @@ function marcarConsulta(): void {
   console.log("=".repeat(60));
   console.log("ID\tNome\t\t\tPreço");
   console.log("=".repeat(60));
-  especialistas.forEach(e => {
+
+  especialistas.forEach((e: Especialista) => {
     console.log(`${e.codigo}\t${e.nome}\t\tR$ ${e.preco.toFixed(2)}`);
   });
 
   const medicoId = leia.questionInt("\nEscolha o médico pelo ID: ");
-  const medico = especialistas.find(e => e.codigo === medicoId);
+  const medico = especialistas.find((e: Especialista) => e.codigo === medicoId);
 
   if (!medico) {
     console.log("Médico não encontrado para essa especialidade.");

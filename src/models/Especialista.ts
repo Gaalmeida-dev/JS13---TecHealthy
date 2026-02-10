@@ -17,3 +17,6 @@ export class Especialista {
     return `Código: ${this.codigo} | Nome: ${this.nome} | Especialidade: ${this.especialidade} | Preço: R$ ${this.preco.toFixed(2)}`;
   }
 }
+
+
+
