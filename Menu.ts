@@ -2,7 +2,10 @@ import leia from "readline-sync";
 import { Colors } from "./src/utils/Colors";
 import { Especialista } from "./src/models/Especialista";
 import { EspecialistaRepository } from "./src/repositories/EspecialistaRepository";
+import { Cliente } from "./src/models/Cliente";
+import { ClienteRepository } from "./src/repositories/ClienteRepository";
 
+const clienteRepository = new ClienteRepository();
 
 const especialistaRepository = new EspecialistaRepository();
 
@@ -24,6 +27,7 @@ export function main(): void {
     console.log("           3 - Cadastrar especialista            ");
     console.log("           4 - Atualizar cadastro                ");
     console.log("           5 - Deletar cadastro                  ");
+    console.log("           6 - Marcar Consulta                  ");
     console.log("           0 - Sair                              ");
     console.log("                                                 ");
     console.log("*****************************************************");
@@ -67,7 +71,13 @@ export function main(): void {
         deletarEspecialista();
         keyPress();
         break;
+      case 6:
+        console.log(Colors.fg.whitestrong, "\n\nMARCAR CONSULTA (CLIENTE): \n\n", Colors.reset);
+        marcarConsulta();
+        keyPress();
+        break;
       default:
+
         console.log(Colors.fg.whitestrong, "\nOpção Inválida!\n", Colors.reset);
         keyPress();
     }
@@ -214,6 +224,69 @@ function deletarEspecialista(): void {
   } else {
     console.log("Erro ao deletar o cadastro.");
   }
+}
+
+function marcarConsulta(): void {
+  const nome = leia.question("Nome do cliente: ").trim();
+  if (!nome) {
+    console.log("Nome é obrigatório.");
+    return;
+  }
+
+  const idade = leia.questionInt("Idade do cliente: ");
+  if (idade <= 0) {
+    console.log("Idade inválida.");
+    return;
+  }
+
+  const cliente = new Cliente(0, nome, idade);
+  clienteRepository.cadastrar(cliente);
+
+  console.log(`\nCliente ${cliente.nome} registrado com código ${cliente.codigo}.\n`);
+
+  mostrarEspecialidades();
+  const escolhaEsp = leia.questionInt("Escolha a especialidade (1-5): ");
+  let especialidade = "";
+
+  if (escolhaEsp === 1) especialidade = "Psicologia";
+  else if (escolhaEsp === 2) especialidade = "Dermatologista";
+  else if (escolhaEsp === 3) especialidade = "Clínico Geral";
+  else if (escolhaEsp === 4) especialidade = "Fisioterapeuta";
+  else if (escolhaEsp === 5) especialidade = "Pediatra";
+  else {
+    console.log("Especialidade inválida.");
+    return;
+  }
+
+  const especialistas = especialistaRepository.listarTodos().filter(e => e.especialidade === especialidade);
+  if (especialistas.length === 0) {
+    console.log(`Nenhum especialista encontrado para ${especialidade}.`);
+    return;
+  }
+
+  console.log(`\nMédicos disponíveis em ${especialidade}:\n`);
+  console.log("=".repeat(60));
+  console.log("ID\tNome\t\t\tPreço");
+  console.log("=".repeat(60));
+  especialistas.forEach(e => {
+    console.log(`${e.codigo}\t${e.nome}\t\tR$ ${e.preco.toFixed(2)}`);
+  });
+
+  const medicoId = leia.questionInt("\nEscolha o médico pelo ID: ");
+  const medico = especialistas.find(e => e.codigo === medicoId);
+
+  if (!medico) {
+    console.log("Médico não encontrado para essa especialidade.");
+    return;
+  }
+
+  cliente.especialidade = especialidade;
+  cliente.medicoId = medico.codigo;
+
+  console.log(
+    Colors.fg.greenstrong,
+    `\nConsulta marcada com sucesso!\nCliente: ${cliente.nome} (${cliente.idade} anos)\nEspecialidade: ${especialidade}\nMédico: ${medico.nome} (ID: ${medico.codigo})\n`
+  );
 }
 
 function sobre(): void {
